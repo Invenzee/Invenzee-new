@@ -63,10 +63,10 @@ export const site = {
 
 export const nav = {
   links: [
-    { label: "Services", href: "/#services", menu: "services" },
+    { label: "Services", href: "/#services" },
     { label: "Work", href: "/#work" },
     { label: "Process", href: "/#process" },
-    { label: "About", href: "/about", menu: "about" },
+    { label: "About", href: "/about" },
   ],
   cta: { label: "Start a project", href: "/contact" },
 } as const;
@@ -245,39 +245,6 @@ export const services = {
     },
   ] satisfies Service[],
 };
-
-export const navMenus = {
-  services: {
-    title: ["Pick one. ", { accent: "Or all six." }] satisfies HeadingPart[],
-    cta: { label: "All services", href: "/#services" },
-    items: services.list.map((service) => ({
-      href: `/services/${service.id}`,
-      title: headingText(service.title),
-      image: service.image,
-    })),
-  },
-  about: {
-    title: ["Meet the", { accent: "studio." }] satisfies HeadingPart[],
-    cta: { label: "About the agency", href: "/about" },
-    items: [
-      {
-        href: "/about",
-        title: "About us",
-        text: "The studio, the path, and the team",
-      },
-      {
-        href: "/#process",
-        title: "How we work",
-        text: "From brief to launch in six moves",
-      },
-      {
-        href: nav.cta.href,
-        title: "Get in touch",
-        text: "Address, mailbox and phone",
-      },
-    ],
-  },
-} as const;
 
 /** A block inside a work dialog. Add as many as you need, in any order. */
 export type WorkBlock =
