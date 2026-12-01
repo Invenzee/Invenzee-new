@@ -113,8 +113,8 @@
 
 .cardFrame {
   position: relative;
-  aspect-ratio: 4 / 5;
-  max-height: 72dvh;
+  aspect-ratio: 7 / 10;
+  max-height: 86dvh;
   overflow: hidden;
   border-radius: 0;
   background: var(--color-ink-2);
@@ -176,8 +176,8 @@
 
   .rideCard .cardFrame,
   .stackItem .cardFrame {
-    aspect-ratio: 16 / 10;
-    max-height: 28dvh;
+    aspect-ratio: 7 / 10;
+    max-height: 56dvh;
   }
 
   .copyItem .index,
