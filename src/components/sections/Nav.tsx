@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent } from "react";
-import { headingText, nav, services, site } from "@/content/site";
+import { headingText, nav, navMenus, services, site, type HeadingPart } from "@/content/site";
 import { Button } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
 import { Flag } from "@/components/ui/Flag";
@@ -14,6 +14,7 @@ export function Nav() {
   const shellRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
   const [open, setOpen] = useState(false);
+  const [menu, setMenu] = useState<"services" | null>(null);
 
   useEffect(() => {
     const header = headerRef.current;
@@ -88,8 +89,18 @@ export function Nav() {
   const onNavigate = (event: MouseEvent<HTMLElement>) => {
     if ((event.target as HTMLElement).closest("a")) {
       setOpen(false);
+      setMenu(null);
     }
   };
+
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenu(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menu]);
 
   return (
     <header
@@ -97,7 +108,12 @@ export function Nav() {
       className={`fixed inset-x-0 top-0 z-50 ${styles.header}`}
       onClick={onNavigate}
     >
-      <div ref={shellRef} className={styles.shell} data-condensed="false">
+      <div
+        ref={shellRef}
+        className={styles.shell}
+        data-condensed="false"
+        onMouseLeave={() => setMenu(null)}
+      >
         <a
           href="/"
           className={styles.brand}
@@ -115,14 +131,30 @@ export function Nav() {
 
         <nav className={styles.desktop} aria-label="Primary">
           <ul className={styles.list}>
-            {nav.links.map((link) => (
-              <li key={link.href} className={styles.item}>
-                <a href={link.href} className={styles.link}>
-                  <span className={styles.linkMark} aria-hidden="true" />
-                  {link.label}
-                </a>
-              </li>
-            ))}
+            {nav.links.map((link) => {
+              const isServices = "menu" in link && link.menu === "services";
+              const active = isServices && menu === "services";
+              return (
+                <li
+                  key={link.href}
+                  className={styles.item}
+                  onMouseEnter={() => setMenu(isServices ? "services" : null)}
+                >
+                  <a
+                    href={link.href}
+                    className={styles.link}
+                    data-open={active ? "true" : undefined}
+                    aria-expanded={isServices ? active : undefined}
+                    aria-haspopup={isServices ? "true" : undefined}
+                    onFocus={() => setMenu(isServices ? "services" : null)}
+                  >
+                    <span className={styles.linkMark} aria-hidden="true" />
+                    {link.label}
+                  </a>
+                  {active ? <ServicesPanel /> : null}
+                </li>
+              );
+            })}
           </ul>
           <Button href={nav.cta.href} variant="primary" size="md">
             {nav.cta.label}
@@ -239,5 +271,64 @@ function MobileServices({ open, index }: { open: boolean; index: number }) {
         </div>
       </div>
     </li>
+  );
+}
+
+function PanelTitle({ parts }: { parts: readonly HeadingPart[] }) {
+  return (
+    <p className={styles.panelTitle}>
+      {parts.map((part, index) => {
+        const last = index === parts.length - 1;
+        const accent = typeof part !== "string";
+        return (
+          <span key={index} className={accent ? "accent" : ""}>
+            {accent ? part.accent : part}
+            {last ? <span className={styles.mark} aria-hidden="true" /> : null}
+          </span>
+        );
+      })}
+    </p>
+  );
+}
+
+function ServicesPanel() {
+  const panel = navMenus.services;
+  const items = panel.items;
+  const [active, setActive] = useState(0);
+
+  return (
+    <div className={styles.panel}>
+      <div className={`${styles.panelCard} ${styles.servicesCard}`}>
+        <div className={styles.serviceCopy}>
+          <PanelTitle parts={panel.title} />
+          <ul className={styles.serviceNames}>
+            {items.map((item, index) => (
+              <li key={item.title}>
+                <a
+                  href={item.href}
+                  className={styles.serviceName}
+                  data-active={index === active ? "true" : undefined}
+                  onMouseEnter={() => setActive(index)}
+                  onFocus={() => setActive(index)}
+                >
+                  {item.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className={styles.serviceVisual}>
+          {items.map((item, index) => (
+            <img
+              key={item.image}
+              src={item.image}
+              alt=""
+              className={styles.serviceImage}
+              data-active={index === active ? "true" : undefined}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }

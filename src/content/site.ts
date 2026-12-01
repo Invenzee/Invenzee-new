@@ -63,7 +63,7 @@ export const site = {
 
 export const nav = {
   links: [
-    { label: "Services", href: "/#services" },
+    { label: "Services", href: "/#services", menu: "services" },
     { label: "Work", href: "/#work" },
     { label: "Process", href: "/#process" },
     { label: "About", href: "/about" },
@@ -245,6 +245,17 @@ export const services = {
     },
   ] satisfies Service[],
 };
+
+export const navMenus = {
+  services: {
+    title: ["Pick one. ", { accent: "Or all six." }] satisfies HeadingPart[],
+    items: services.list.map((service) => ({
+      href: `/services/${service.id}`,
+      title: headingText(service.title),
+      image: service.image,
+    })),
+  },
+} as const;
 
 /** A block inside a work dialog. Add as many as you need, in any order. */
 export type WorkBlock =
