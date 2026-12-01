@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { markerHex, services } from "@/content/site";
-import { Artwork } from "@/components/ui/Artwork";
+
 import { Button } from "@/components/ui/Button";
 import { Heading } from "@/components/ui/Heading";
 import { Label } from "@/components/ui/Label";
@@ -232,7 +232,7 @@ export function Services() {
           {services.list.map((service, index) => (
             <article key={service.id} className={styles.stackItem}>
               <ServiceCopy index={index} />
-              <ServiceCard index={index} />
+              <ServiceCard index={index} playing={false} />
             </article>
           ))}
         </div>
@@ -263,7 +263,7 @@ export function Services() {
                 aria-hidden={index === active ? undefined : true}
               >
                 <div className={styles.rideCard}>
-                  <ServiceCard index={index} />
+                  <ServiceCard index={index} playing={index === active} />
                 </div>
                 <ServiceCopy index={index} />
               </div>
@@ -279,32 +279,39 @@ export function Services() {
   );
 }
 
-function ServiceCard({ index, stacked = false }: { index: number; stacked?: boolean }) {
+function ServiceReel({ id, playing }: { id: string; playing: boolean }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (!playing || !frame.current) return;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(frame.current);
+    return () => observer.disconnect();
+  }, [playing]);
+
+  const base = "/services/reels/" + id;
+  return (
+    <div ref={frame} className={styles.art} aria-hidden="true">
+      <img src={base + ".webp"} alt="" loading="lazy" className={styles.photo} />
+      {playing && visible && (
+        <video src={base + ".webm"} poster={base + ".webp"} className={styles.photo} autoPlay muted loop playsInline />
+      )}
+    </div>
+  );
+}
+
+function ServiceCard({ index, stacked = false, playing = true }: { index: number; stacked?: boolean; playing?: boolean }) {
   const service = services.list[index];
   if (!service) return null;
-
   return (
     <div className={styles.card}>
       <div className={styles.cardFrame}>
-        {stacked ? (
-          services.list.map((item, itemIndex) => (
-            <div
-              key={item.id}
-              aria-hidden="true"
-              className={`${styles.art} ${itemIndex === index ? styles.artOn : styles.artOff}`}
-            >
-              {item.image ? (
-                <img src={item.image} alt="" className={styles.photo} />
-              ) : (
-                <Artwork variant={item.art} tone={item.tone} className="absolute inset-0" />
-              )}
-            </div>
-          ))
-        ) : service.image ? (
-          <img src={service.image} alt="" className={styles.photo} />
-        ) : (
-          <Artwork variant={service.art} tone={service.tone} className="absolute inset-0" />
-        )}
+        {stacked ? services.list.map((item, i) => (
+          <div key={item.id} className={`${styles.art} ${i === index ? styles.artOn : styles.artOff}`}>
+            <ServiceReel id={item.id} playing={i === index} />
+          </div>
+        )) : <ServiceReel id={service.id} playing={playing} />}
       </div>
     </div>
   );

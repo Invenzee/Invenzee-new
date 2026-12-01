@@ -97,7 +97,7 @@
   position: absolute;
   top: 50%;
   left: 0;
-  z-index: 2;
+  z-index: 1;
   width: 100%;
   margin: 0;
   padding: 0;
@@ -125,7 +125,7 @@
 
 .journeyViewport {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   height: min(70vh, 680px);
   margin-bottom: clamp(20px, 4vh, 48px);
   overflow: hidden;

@@ -67,36 +67,22 @@ function Hero() {
   );
 }
 
-function offsetWithin(node: HTMLElement, ancestor: HTMLElement) {
-  let x = 0;
-  let y = 0;
-  let current: HTMLElement | null = node;
-  while (current && current !== ancestor) {
-    x += current.offsetLeft;
-    y += current.offsetTop;
-    current = current.offsetParent as HTMLElement | null;
-  }
-  if (current !== ancestor) return null;
-  return { x, y };
-}
-
-function inkBox(title: HTMLElement, stage: HTMLElement) {
-  const nodes = [...title.querySelectorAll<HTMLElement>(".hw, .dot")];
-  if (!nodes.length) return null;
-  let left = Infinity;
-  let right = -Infinity;
-  let top = Infinity;
-  let bottom = -Infinity;
-  for (const node of nodes) {
-    const o = offsetWithin(node, stage);
-    if (!o) return null;
-    left = Math.min(left, o.x);
-    right = Math.max(right, o.x + node.offsetWidth);
-    top = Math.min(top, o.y);
-    bottom = Math.max(bottom, o.y + node.offsetHeight);
-  }
-  if (!Number.isFinite(left) || right <= left) return null;
-  return { left, top, width: right - left, height: bottom - top };
+/** Tight glyph box of the words, relative to the stage. Ignores the line box and the signal dot. */
+function inkRect(title: HTMLElement, stage: HTMLElement) {
+  const words = [...title.querySelectorAll<HTMLElement>(".hwi")];
+  if (!words.length) return null;
+  const range = document.createRange();
+  range.setStartBefore(words[0]);
+  range.setEndAfter(words[words.length - 1]);
+  const rect = range.getBoundingClientRect();
+  const stageRect = stage.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return null;
+  return {
+    left: rect.left - stageRect.left,
+    top: rect.top - stageRect.top,
+    width: rect.width,
+    height: rect.height,
+  };
 }
 
 const JOURNEY_ICONS: TeamIcon[] = ["office", "marketing", "design", "code"];
@@ -140,26 +126,38 @@ function Journey() {
           const px = gsap.utils.clamp(0, 1, progress) * total;
           const titleP = phase(px, 0, titleSpan);
           const startCqw = 6.4;
-          /* Measure the small title from a known origin, then grow it until it fills the stage. */
-          gsap.set(head, { top: 0, x: 0, y: 0, xPercent: 0, yPercent: 0 });
+          const place = { top: 0, x: 0, y: 0, xPercent: 0, yPercent: 0 };
+          /* Measure the small title, then grow the glyphs until they touch both edges. */
+          gsap.set(head, place);
           gsap.set(title, { fontSize: `${startCqw}cqw` });
-          const startBox = inkBox(title, stage);
-          const endCqw = startBox
-            ? gsap.utils.clamp(startCqw, 22, (startCqw * stage.clientWidth * 0.94) / startBox.width)
-            : 16;
-          gsap.set(title, { fontSize: `${gsap.utils.interpolate(startCqw, endCqw, titleP)}cqw` });
-          gsap.set(head, { top: 0, x: 0, y: 0, xPercent: 0, yPercent: 0 });
-          const box = inkBox(title, stage);
-          if (box) {
+          const startInk = inkRect(title, stage);
+          const endCqw = startInk
+            ? (startCqw * stage.clientWidth) / startInk.width
+            : 18;
+          const targetW = startInk
+            ? gsap.utils.interpolate(startInk.width, stage.clientWidth, titleP)
+            : 0;
+          let size = gsap.utils.interpolate(startCqw, endCqw, titleP);
+          gsap.set(title, { fontSize: `${size}cqw` });
+          gsap.set(head, place);
+          let ink = inkRect(title, stage);
+          if (ink && targetW > 0 && Math.abs(ink.width - targetW) > 1) {
+            size *= targetW / ink.width;
+            gsap.set(title, { fontSize: `${size}cqw` });
+            gsap.set(head, place);
+            ink = inkRect(title, stage);
+          }
+          if (ink) {
             const navH =
               Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 0;
-            const startTop = (stage.clientHeight - box.height) / 2 - box.top;
-            const endTop = navH + 8 - box.top;
+            const startTop = (stage.clientHeight - ink.height) / 2 - ink.top;
+            const endTop = navH + 8 - ink.top;
             gsap.set(head, {
               top: gsap.utils.interpolate(startTop, endTop, titleP),
-              x: (stage.clientWidth - box.width) / 2 - box.left,
+              x: (stage.clientWidth - ink.width) / 2 - ink.left,
               y: 0,
               yPercent: 0,
+              opacity: gsap.utils.interpolate(1, 0.5, titleP),
             });
           }
           const revealP = phase(px, titleSpan + hold, reveal);
@@ -216,7 +214,7 @@ function Journey() {
       <div ref={trackRef} className={styles.journeyTrack}>
         <div ref={stageRef} className={styles.journeyStage}>
           <header ref={headRef} className={styles.journeyHead}>
-            <Heading parts={journey.heading} as="h2" className="t-h2" show />
+            <Heading parts={journey.heading} as="h2" className="t-h2" dot={false} show />
           </header>
           <div ref={viewportRef} className={styles.journeyViewport}>
             <div ref={railRef} className={styles.journeyRail}>
