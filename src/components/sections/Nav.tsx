@@ -226,15 +226,17 @@ function MobileServices({ open, index }: { open: boolean; index: number }) {
         inert={expanded ? undefined : true}
         aria-hidden={expanded ? undefined : true}
       >
-        <ul className={styles.subList}>
-          {services.list.map((service) => (
-            <li key={service.id}>
-              <a href={`/services/${service.id}`} className={styles.subLink}>
-                {headingText(service.title)}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <div className={styles.subInner}>
+          <ul className={styles.subList}>
+            {services.list.map((service) => (
+              <li key={service.id}>
+                <a href={`/services/${service.id}`} className={styles.subLink}>
+                  {headingText(service.title)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </li>
   );

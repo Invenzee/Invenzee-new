@@ -242,9 +242,9 @@
 .menuList {
   display: flex;
   flex-direction: column;
-  gap: 0.55em;
+  gap: 0.5em;
   margin: 0;
-  padding: 0 0 8px;
+  padding: 0;
   list-style: none;
 }
 
@@ -318,12 +318,16 @@
   grid-template-rows: 1fr;
 }
 
+.subInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
 .subList {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  overflow: hidden;
-  margin: 12px 0 8px;
+  margin: 0.5em 0;
   padding: 0;
   list-style: none;
 }
