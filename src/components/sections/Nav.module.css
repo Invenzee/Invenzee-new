@@ -242,9 +242,9 @@
 .menuList {
   display: flex;
   flex-direction: column;
-  gap: 0.15em;
+  gap: 0.55em;
   margin: 0;
-  padding: 0;
+  padding: 0 0 8px;
   list-style: none;
 }
 
@@ -321,9 +321,9 @@
 .subList {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
   overflow: hidden;
-  margin: 10px 0 18px;
+  margin: 12px 0 8px;
   padding: 0;
   list-style: none;
 }
@@ -354,8 +354,7 @@
   align-items: flex-start;
   gap: 14px;
   margin-top: auto;
-  padding-top: 28px;
-  border-top: 1px solid var(--line);
+  padding-top: 36px;
   opacity: 0;
   transform: translateY(16px);
   transition:
