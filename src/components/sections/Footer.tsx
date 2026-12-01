@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CurrentYear, LiveClock } from "@/components/ui/LiveClock";
+import { CurrentYear } from "@/components/ui/LiveClock";
 import { Flag } from "@/components/ui/Flag";
 import { Logo } from "@/components/ui/Logo";
 import { ServiceIcon } from "@/components/ui/ServiceIcon";
@@ -97,8 +97,8 @@ export function Footer() {
                   key={phone.href}
                   className="flex flex-wrap items-center gap-x-2 gap-y-1"
                 >
-                  <TextLink href={phone.href}>{phone.display}</TextLink>
                   <Flag code={phone.flag} />
+                  <TextLink href={phone.href}>{phone.display}</TextLink>
                 </li>
               ))}
             </ul>
@@ -114,20 +114,6 @@ export function Footer() {
                   </span>
                 ))}
               </p>
-              <ul className="mt-4 flex flex-col gap-3">
-                {site.clocks.map((clock) => (
-                  <li
-                    key={clock.timeZone}
-                    className="flex flex-wrap items-center gap-x-3 gap-y-1"
-                  >
-                    <Flag code={clock.flag} />
-                    <LiveClock
-                      timeZone={clock.timeZone}
-                      className="t-label text-cyan"
-                    />
-                  </li>
-                ))}
-              </ul>
             </address>
           </div>
         </div>
