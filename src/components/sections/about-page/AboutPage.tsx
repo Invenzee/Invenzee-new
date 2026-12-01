@@ -397,11 +397,6 @@ function Team() {
             </li>
           ))}
         </ul>
-        <Reveal delay={80} className={styles.teamCta}>
-          <Button href={team.link.href} variant="primary" size="md">
-            {team.link.label}
-          </Button>
-        </Reveal>
       </div>
     </section>
   );
