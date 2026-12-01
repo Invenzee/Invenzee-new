@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent } from "react";
-import { nav, site } from "@/content/site";
+import { headingText, nav, services, site } from "@/content/site";
 import { Button } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
 import { Flag } from "@/components/ui/Flag";
@@ -162,18 +162,22 @@ export function Nav() {
       >
         <nav aria-label="Menu">
           <ul className={styles.menuList}>
-            {nav.links.map((link, index) => (
-              <li
-                key={link.href}
-                className={styles.menuItem}
-                style={{ "--i": index } as CSSProperties}
-              >
-                <a href={link.href} className={`t-h2 ${styles.menuLink}`}>
-                  <span className={styles.menuMark} aria-hidden="true" />
-                  {link.label}
-                </a>
-              </li>
-            ))}
+            {nav.links.map((link, index) =>
+              link.label === "Services" ? (
+                <MobileServices key={link.href} open={open} index={index} />
+              ) : (
+                <li
+                  key={link.href}
+                  className={styles.menuItem}
+                  style={{ "--i": index } as CSSProperties}
+                >
+                  <a href={link.href} className={`t-h2 ${styles.menuLink}`}>
+                    <span className={styles.menuMark} aria-hidden="true" />
+                    {link.label}
+                  </a>
+                </li>
+              ),
+            )}
           </ul>
         </nav>
 
@@ -194,5 +198,44 @@ export function Nav() {
         </div>
       </div>
     </header>
+  );
+}
+
+function MobileServices({ open, index }: { open: boolean; index: number }) {
+  const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    if (!open) setExpanded(false);
+  }, [open]);
+
+  return (
+    <li className={styles.menuItem} style={{ "--i": index } as CSSProperties}>
+      <button
+        type="button"
+        className={`t-h2 ${styles.menuLink}`}
+        data-open={expanded ? "true" : undefined}
+        aria-expanded={expanded}
+        onClick={() => setExpanded((value) => !value)}
+      >
+        <span className={styles.menuMark} aria-hidden="true" />
+        Services
+      </button>
+      <div
+        className={styles.sub}
+        data-open={expanded ? "true" : undefined}
+        inert={expanded ? undefined : true}
+        aria-hidden={expanded ? undefined : true}
+      >
+        <ul className={styles.subList}>
+          {services.list.map((service) => (
+            <li key={service.id}>
+              <a href={`/services/${service.id}`} className={styles.subLink}>
+                {headingText(service.title)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </li>
   );
 }

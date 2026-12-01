@@ -283,7 +283,8 @@
 }
 
 .menuLink:hover,
-.menuLink:focus-visible {
+.menuLink:focus-visible,
+.menuLink[data-open="true"] {
   color: var(--color-cyan-bright);
 }
 
@@ -301,9 +302,45 @@
 }
 
 .menuLink:hover .menuMark,
-.menuLink:focus-visible .menuMark {
+.menuLink:focus-visible .menuMark,
+.menuLink[data-open="true"] .menuMark {
   margin-right: 12px;
   transform: scale(1);
+}
+
+.sub {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.5s var(--ease-expo);
+}
+
+.sub[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.subList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+  margin: 10px 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.subLink {
+  display: inline-flex;
+  color: rgb(255 255 255 / 0.72);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.subLink:hover,
+.subLink:focus-visible {
+  color: var(--color-cyan);
 }
 
 .menuItem {
